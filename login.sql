@@ -173,6 +173,8 @@ col PRV_PREFERENCE format a30 justify center
 col PRV_ATTRIBUTE format a30 justify center
 col SPW_WORD format a20 justify center
 col TIME format a27 justify center
+col OBJECT_NAME format a30
+col SUBOBJECT_NAME format a30
 -- nicer looking output (PGM)
 -- colsep is optional, but it makes output look like sqlite which is easier to parse using scripts.
 set colsep " | "
