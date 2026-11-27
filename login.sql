@@ -175,6 +175,9 @@ col SPW_WORD format a20 justify center
 col TIME format a27 justify center
 col OBJECT_NAME format a30
 col SUBOBJECT_NAME format a30
+col USERNAME format a20
+col SID format 9999
+col SERIAL# format 9999999
 -- nicer looking output (PGM)
 -- colsep is optional, but it makes output look like sqlite which is easier to parse using scripts.
 set colsep " | "
