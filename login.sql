@@ -1,3 +1,20 @@
+-- =============================================================================
+-- login.sql - SQL*Plus startup script (Oracle 19c, Unix/Linux)
+-- =============================================================================
+-- Version history (newest first)
+--
+-- v.1.83- 2026.11.27 - added ~190 column formats for popular views (sessions/waits,
+--                        SQL, users/privs, objects/indexes/constraints, storage/ASM,
+--                        redo/archivelog/FRA/RMAN/Data Guard, parameters/scheduler/
+--                        long ops/CDB-PDB). Formats are global by column name.
+--                      linesize now follows terminal width - 1 (via stty), with
+--                        fallback to 180 when no TTY is available
+--                      prompt now shows user@db:container PRIVILEGE>
+--                        (con_name only on 12c+, falls back to user@db> otherwise)
+--                      added set numwidth 15, null '~', sqlblanklines on,
+--                        exitcommit off
+--                      removed duplicate "col status" (a10), single definition a13
+--                      OBJECT_NAME intentionally kept at a30
 -- v.1.82- 2026.10.15 - make statistics_level=all opt-in; report errors; streamline session info
 -- v.1.81- 2019.12.03 - added various column formatting
 -- v.1.6 - 2019.11.29 - setting statistics_level to all only on mounted instance, butify the code
@@ -10,6 +27,7 @@
 -- v.1.2 - 2019.11.15 - added database_role to see during logon
 --                      startup time with HH24:MI:SS and host_name a bit wider a20-->a25
 -- v.1.1 - more elegant way of starting login.sql
+-- =============================================================================
 
 -- def _start=start   -- Windows
 def _start=firefox -- Unix/Linux
@@ -39,9 +57,19 @@ set longchunksize 10000000
 
                 -- Set the maximum width (in chars) for displaying and copying LONG values.
 
--- change linesize to match terminal width - 1
+-- change linesize to match terminal width - 1 (Unix/Linux)
+-- 180 is the fallback if the terminal size can't be detected
 set linesize 180
 define _linesize=150
+
+set termout off
+def lsfile=&tempdir/ls_&_user..sql
+host echo "set linesize 180" > &lsfile
+host stty size </dev/tty 2>/dev/null | awk 'NF==2{print "set linesize " $2-1}' >> &lsfile
+@&lsfile
+host &_delete &lsfile
+undef lsfile
+set termout on
 
 set pagesize  100
 define _pagesize=60
@@ -67,6 +95,12 @@ set tab off
 -- this makes describe command better to read and more
 -- informative in case of complex datatypes in columns
 set describe depth 1 linenum on indent on
+
+-- extra handy settings
+set numwidth 15            -- wider default for NUMBER columns
+set null '~'               -- makes NULLs visible
+set sqlblanklines on       -- allow blank lines inside pasted SQL
+set exitcommit off         -- don't auto-commit on exit
 
 ---------------------------------------------
 -- lets check if instance is up and running
@@ -119,7 +153,7 @@ col host_name format a25 justify center
 col instance_name format a13 justify center
 col InstName format a13 justify center
 col inst# format 99 justify center
-col status format a10 justify center
+col status format a13 justify center
 col thread# format 99 justify center
 col active_state format a12 justify center
 
@@ -136,7 +170,6 @@ col filename format a80 justify center
 col comp_id format a8 justify center
 col comp_name format a34 justify center
 col schema format a12 justify center
-col status format a13 justify center
 col version format a12 justify center
 col con_id format 99 justify center
 
@@ -178,6 +211,198 @@ col SUBOBJECT_NAME format a30
 col USERNAME format a20
 col SID format 9999
 col SERIAL# format 9999999
+
+-------------------------------------------------------------------------------
+-- v.1.83 additions
+-- NOTE: column formats are global by column name, not per view
+-------------------------------------------------------------------------------
+
+-- Sessions and waits (V$SESSION, V$SESSION_WAIT, V$ACTIVE_SESSION_HISTORY)
+col osuser                 format a15
+col machine                format a30
+col program                format a40 truncated
+col module                 format a30 truncated
+col action                 format a30 truncated
+col terminal               format a15
+col client_info            format a30
+col service_name           format a25
+col schemaname             format a20
+col sql_id                 format a13
+col prev_sql_id            format a13
+col event                  format a40 truncated
+col wait_class             format a15
+col state                  format a19
+col blocking_session       format 99999
+col final_blocking_session format 99999
+col last_call_et           format 999G999G999
+col seconds_in_wait        format 999G999G999
+col logon_time             format a19
+col sql_exec_start         format a19
+col spid                   format a8
+col pname                  format a8
+col lmode                  format 99
+col request                format 99
+col ctime                  format 999G999G999
+col id1                    format 999999999999
+col id2                    format 999999999999
+
+-- SQL (V$SQL, V$SQLAREA, V$SQL_PLAN)
+col sql_text               format a100 truncated
+col parsing_schema_name    format a20
+col plan_hash_value        format 9999999999
+col child_number           format 9999
+col executions             format 999G999G999G999
+col buffer_gets            format 999G999G999G999G999
+col disk_reads             format 999G999G999G999
+col rows_processed         format 999G999G999G999
+col first_load_time        format a19
+col last_active_time       format a19
+col operation              format a30
+col options                format a30
+col object_node            format a12
+col cost                   format 999G999G999
+col cardinality            format 999G999G999G999
+
+-- Users, privileges, roles
+col account_status         format a20
+col default_tablespace     format a20
+col temporary_tablespace   format a20
+col profile                format a20
+col authentication_type    format a8
+col password_versions      format a14
+col oracle_maintained      format a6
+col expiry_date            format a19
+col lock_date              format a19
+col created                format a19
+col grantee                format a30
+col grantor                format a30
+col granted_role           format a30
+col privilege              format a40
+col admin_option           format a6
+col grantable              format a6
+col default_role           format a6
+col resource_name          format a30
+col limit                  format a20
+
+-- Objects, tables, indexes, constraints, columns
+col object_type            format a23
+col object_id              format 99999999999
+col data_object_id         format 99999999999
+col last_ddl_time          format a19
+col table_name             format a30
+col index_name             format a30
+col index_type             format a20
+col column_name            format a30
+col column_id              format 999
+col column_position        format 999
+col data_type              format a20
+col data_length            format 99999
+col data_precision         format 999
+col data_scale             format 999
+col nullable               format a8
+col constraint_name        format a30
+col constraint_type        format a4
+col r_constraint_name      format a30
+col num_rows               format 999G999G999G999
+col blocks                 format 999G999G999G999
+col last_analyzed          format a19
+col partition_name         format a30
+col uniqueness             format a10
+col partitioned            format a11
+col degree                 format a6
+col compression            format a12
+col logging                format a7
+col text                   format a100 truncated
+col line                   format 999999
+col position               format 9999
+col attribute              format a9
+col message_number         format 9999999
+
+-- Storage (DBA_DATA_FILES, DBA_TABLESPACES, V$DATAFILE, ASM)
+col file_id                   format 9999
+col file#                     format 9999
+col ts#                       format 9999
+col autoextensible            format a6
+col maxbytes                  format 999G999G999G999G999
+col user_bytes                format 999G999G999G999G999
+col contents                  format a9
+col block_size                format 99999
+col extent_management         format a10
+col segment_space_management  format a8
+col bigfile                   format a7
+col encrypted                 format a9
+col online_status             format a14
+col creation_time             format a19
+col checkpoint_change#        format 99999999999999999999
+col total_mb                  format 999G999G999
+col free_mb                   format 999G999G999
+col usable_file_mb            format 999G999G999
+col redundancy                format a10
+col failgroup                 format a30
+col header_status             format a12
+col mount_status              format a8
+col mode_status               format a7
+
+-- Redo, archivelogs, FRA, RMAN, Data Guard
+col sequence#                 format 999999999
+col first_change#             format 99999999999999999999
+col next_change#              format 99999999999999999999
+col first_time                format a19
+col completion_time           format a19
+col archived                  format a8
+col applied                   format a8
+col deleted                   format a7
+col members                   format 99
+col file_type                 format a25
+col percent_space_used        format 990D99
+col percent_space_reclaimable format 990D99
+col space_limit               format 999G999G999G999G999
+col space_used                format 999G999G999G999G999
+col space_reclaimable         format 999G999G999G999G999
+col input_type                format a13
+col time_taken_display        format a12
+col input_bytes_display       format a10
+col output_bytes_display      format a10
+col output_device_type        format a10
+col dest_name                 format a20
+col destination               format a40
+col target                    format a10
+col error                     format a50
+col unit                      format a30
+col time_computed             format a20
+col datum_time                format a20
+
+-- Parameters, scheduler, long ops, CDB/PDB
+col display_value             format a60
+col isdefault                 format a9
+col ismodified                format a10
+col issys_modifiable          format a9
+col description               format a60 truncated
+col job_name                  format a30
+col job_action                format a50 truncated
+col enabled                   format a7
+col repeat_interval           format a40
+col last_start_date           format a35
+col next_run_date             format a35
+col failure_count             format 99999
+col additional_info           format a60 truncated
+col opname                    format a30
+col target_desc               format a30
+col sofar                     format 999G999G999G999
+col totalwork                 format 999G999G999G999
+col time_remaining            format 999G999G999
+col message                   format a80 truncated
+col pdb_name                  format a20
+col con_name                  format a20
+col snap_id                   format 9999999
+col startup_time              format a19
+col total_waits               format 999G999G999G999
+col time_waited               format 999G999G999G999
+col time_waited_micro         format 999G999G999G999G999
+col average_wait              format 999G999G999D99
+
+-------------------------------------------------------------------------------
+
 -- nicer looking output (PGM)
 -- colsep is optional, but it makes output look like sqlite which is easier to parse using scripts.
 set colsep " | "
@@ -258,13 +483,19 @@ end;
 set termout off
 set trimspool on
 -------------------------------------------------------------------------------
+-- prompt: user@db:container PRIVILEGE>
+-- (con_name only exists on 12c+, so it is guarded with a CASE)
 define gname=idle
 column global_name new_value gname
 
 select lower(user) || '@' ||
-substr(global_name,1,decode ( dot,0, length(global_name),dot-1) ) global_name
+       substr(global_name,1,decode ( dot,0, length(global_name),dot-1) ) ||
+       case
+         when (select to_number(substr(version,1,instr(version,'.')-1)) from v$instance) >= 12
+         then ':' || sys_context('userenv','con_name')
+       end global_name
 from (select global_name, instr(global_name,'.') dot from global_name);
-set sqlprompt '&gname > '
+set sqlprompt '&gname &_privilege> '
 -------------------------------------------------------------------------------
 set termout off
 alter session set nls_date_format='YYYY.MM.DD HH24:MI:SS';
