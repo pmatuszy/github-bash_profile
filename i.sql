@@ -23,20 +23,21 @@ def _i_host="NA"
 def _i_user="&_user"
 def _i_conn="&_connect_identifier"
 
-col i_username head USERNAME format a12
-col i_sid head SID for a5 new_value mysid
-col i_serial head SERIAL# for a8 new_value _i_serial
-col i_cpid head CPID for a10 new_value _i_cpid
-col i_spid head SPID for a7 new_value _i_spid
-col i_opid head OPID for a5 new_value _i_opid
-col i_host_name head HOST_NAME for a20 new_value _i_host
-col i_instance_name head INST_NAME for a10 new_value _i_inst
-col i_ver head VERSION for a12
-col i_startup_day head STARTED for a8
-col _i_user noprint new_value _i_user
-col _i_conn noprint new_value _i_conn
-col i_myoraver noprint new_value myoraver
+col i_username head username format a12 justify center
+col i_sid head sid for a5 new_value mysid justify center
+col i_serial head serial# for a7 new_value _i_serial justify center
+col i_cpid head cpid for a5 new_value _i_cpid justify center
+col i_spid head spid for a5 new_value _i_spid justify center
+col i_opid head opid for a5 new_value _i_opid justify center
+col i_host_name head host_name for a25 new_value _i_host justify center
+col i_instance_name head inst_name for a10 new_value _i_inst justify center
+col i_ver head version for a12 justify center
+col i_startup_day head started for a17 justify center
+col _i_user noprint new_value _i_user justify center
+col _i_conn noprint new_value _i_conn justify center
+col i_myoraver noprint new_value myoraver justify center
 
+set colsep " | "
 
 set feedback off
 set timing off
@@ -52,7 +53,7 @@ select
 	 		1,
 			instr(substr(vver.banner, instr(vver.banner, 'Release ')+8),'.')-1)
 	 i_myoraver,
-	to_char(startup_time, 'YYYYMMDD') i_startup_day, 
+	to_char(startup_time, 'YYYYMMDD HH24:MI:SS') i_startup_day,
 	p.spid				i_spid, 
 	trim(to_char(p.pid))		i_opid, 
 	s.process			i_cpid, 
