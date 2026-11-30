@@ -97,10 +97,14 @@ set tab off
 set describe depth 1 linenum on indent on
 
 -- extra handy settings
-set numwidth 15            -- wider default for NUMBER columns
-set null '~'               -- makes NULLs visible
-set sqlblanklines on       -- allow blank lines inside pasted SQL
-set exitcommit off         -- don't auto-commit on exit
+-- wider default for NUMBER columns
+set numwidth 15
+-- makes NULLs visible
+set null '~'
+-- allow blank lines inside pasted SQL
+set sqlblanklines on
+-- don't auto-commit on exit
+set exitcommit off
 
 ---------------------------------------------
 -- lets check if instance is up and running
