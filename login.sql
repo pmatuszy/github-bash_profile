@@ -217,6 +217,7 @@ col SID format 9999
 col SERIAL# format 9999999
 col CLUSTER_NAME format a20
 col WINDOW_NAME format a30
+col CLIENT_NAME format a30
 
 -------------------------------------------------------------------------------
 -- v.1.83 additions
